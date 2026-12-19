@@ -46,7 +46,7 @@ const APP_DATA = {
       headerBg: "#2DD4BF",
       accentColor: "#2DD4BF",
       softBg: "#E6FFF9",
-      spotPos: { left: "34.6%", top: "86%" }, // 아래-왼쪽 민트 발판
+      spotPos: { left: "31.5%", top: "79%" }, // 아래-왼쪽 민트 발판
       // 배지 그림 (비워 두면 회색 자리에 가치 이름만 표시)
       badge: {
         image: "images/badge_agency.png",
@@ -124,7 +124,7 @@ const APP_DATA = {
       headerBg: "#FACC15",
       accentColor: "#FACC15",
       softBg: "#FFFCE0",
-      spotPos: { left: "77%", top: "68%" }, // 위-오른쪽 레몬 발판
+      spotPos: { left: "87%", top: "60%" }, // 위-오른쪽 레몬 발판
       badge: {
         image: "images/badge_purpose.png",
         isAiGenerated: true
@@ -199,7 +199,7 @@ const APP_DATA = {
       headerBg: "#A78BFA",
       accentColor: "#A78BFA",
       softBg: "#F4EEFF",
-      spotPos: { left: "50%", top: "68%" }, // 위-가운데 라벤더 발판
+      spotPos: { left: "50%", top: "60%" }, // 위-가운데 라벤더 발판
       badge: {
         image: "images/badge_inclusion.png",
         isAiGenerated: true
@@ -275,7 +275,7 @@ const APP_DATA = {
       headerBg: "#F472B6",
       accentColor: "#F472B6",
       softBg: "#FFEBF5",
-      spotPos: { left: "23%", top: "68%" }, // 위-왼쪽 핑크 발판
+      spotPos: { left: "13%", top: "60%" }, // 위-왼쪽 핑크 발판
       badge: {
         image: "images/badge_safety.png",
         isAiGenerated: true
@@ -350,7 +350,7 @@ const APP_DATA = {
       headerBg: "#38BDF8",
       accentColor: "#38BDF8",
       softBg: "#E6F8FF",
-      spotPos: { left: "65.4%", top: "86%" }, // 아래-오른쪽 소다 발판
+      spotPos: { left: "68.5%", top: "79%" }, // 아래-오른쪽 소다 발판
       badge: {
         image: "images/badge_transparency.png",
         isAiGenerated: true

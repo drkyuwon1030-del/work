@@ -23,7 +23,9 @@
     comicAdvanceTimeout: null,
     comicCutHandler: null,
     comicPreviewMode: false,
-    missionPreviewMode: false
+    missionPreviewMode: false,
+    certPreviewMode: false,
+    certPreviewBackup: null
   };
 
   // DOM 단축
@@ -149,6 +151,9 @@
   // 화면 전환
   function showScreen(name) {
     if (name !== "comic") stopComicPlayback();
+    if (state.currentScreen === "certificate" && name !== "certificate" && state.certPreviewMode) {
+      exitCertPreview();
+    }
     state.currentScreen = name;
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const target = $(`screen-${name}`);
@@ -1534,18 +1539,123 @@
     certBtn.textContent = count === total ? "다짐서 열기!" : `다짐서 ${count}/${total}`;
   }
 
+  // 예시용 샘플 서명 그리기 (학생 데이터 저장 없이 메모리에서만 표시)
+  function drawSampleSignature(canvas) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.strokeStyle = "#1E202C";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // '김무학' 느낌의 깔끔한 손글씨 사인 곡선
+    ctx.beginPath();
+    ctx.moveTo(95, 58);
+    ctx.quadraticCurveTo(125, 22, 148, 42);
+    ctx.quadraticCurveTo(132, 68, 112, 74);
+    ctx.moveTo(154, 30);
+    ctx.lineTo(150, 74);
+    ctx.moveTo(174, 38);
+    ctx.lineTo(208, 38);
+    ctx.lineTo(206, 62);
+    ctx.lineTo(174, 62);
+    ctx.closePath();
+    ctx.moveTo(168, 74);
+    ctx.lineTo(216, 74);
+    ctx.moveTo(234, 30);
+    ctx.quadraticCurveTo(256, 36, 266, 52);
+    ctx.quadraticCurveTo(252, 72, 232, 68);
+    ctx.moveTo(278, 28);
+    ctx.lineTo(276, 78);
+    ctx.moveTo(277, 52);
+    ctx.lineTo(294, 52);
+    ctx.moveTo(296, 64);
+    ctx.quadraticCurveTo(322, 58, 344, 66);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 예시 보기 종료 시 기존 입력/서명 복원
+  function exitCertPreview() {
+    if (!state.certPreviewMode) return;
+    const nameInput = $("cert-name-input");
+    const canvas = $("signature-canvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    const backup = state.certPreviewBackup;
+
+    if (nameInput) {
+      nameInput.readOnly = false;
+      nameInput.value = backup ? backup.name : "";
+    }
+    if (canvas && ctx) {
+      canvas.classList.remove("is-readonly");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (backup && backup.hasSignature && backup.sigDataUrl) {
+        const im = new Image();
+        im.onload = () => ctx.drawImage(im, 0, 0);
+        im.src = backup.sigDataUrl;
+      }
+    }
+    state.hasSignature = backup ? backup.hasSignature : false;
+    state.certPreviewMode = false;
+    state.certPreviewBackup = null;
+  }
+
   // 8. 다짐서 화면 렌더링
   function renderCertificate() {
-    $("cert-win-title").textContent = `${APP_DATA.schoolName} · ${APP_DATA.promiseName} 다짐서`;
-    $("cert-kicker").textContent = `${APP_DATA.schoolName} · 크루 데뷔 임명장`;
+    const isPreview = state.certPreviewMode;
+    const nameInput = $("cert-name-input");
+    const canvas = $("signature-canvas");
+
+    if (isPreview && !state.certPreviewBackup && canvas) {
+      state.certPreviewBackup = {
+        name: nameInput ? nameInput.value : "",
+        hasSignature: state.hasSignature,
+        sigDataUrl: state.hasSignature ? canvas.toDataURL() : ""
+      };
+    }
+
+    $("cert-win-title").textContent = isPreview
+      ? `${APP_DATA.schoolName} · ${APP_DATA.promiseName} 다짐서 (예시)`
+      : `${APP_DATA.schoolName} · ${APP_DATA.promiseName} 다짐서`;
+    $("cert-kicker").textContent = isPreview
+      ? `${APP_DATA.schoolName} · 크루 데뷔 임명장 (예시)`
+      : `${APP_DATA.schoolName} · 크루 데뷔 임명장`;
     $("cert-main-title").textContent = APP_DATA.promiseName;
     $("cert-vow-text").textContent = formatTemplate(APP_DATA.vowStatement);
     $("cert-date-value").textContent = getTodayLabel();
-    $("cert-feedback").textContent = "";
+    $("cert-feedback").textContent = isPreview
+      ? "예시 화면이에요. 5대 핵심 가치 배지를 모두 모으면 내 이름과 서명을 직접 쓸 수 있어요!"
+      : "";
+
+    if (nameInput) {
+      if (isPreview) {
+        nameInput.value = "김무학 (예시)";
+        nameInput.readOnly = true;
+      } else {
+        nameInput.readOnly = false;
+      }
+    }
+
+    if (canvas) {
+      if (isPreview) {
+        canvas.classList.add("is-readonly");
+        drawSampleSignature(canvas);
+      } else {
+        canvas.classList.remove("is-readonly");
+      }
+    }
+
+    $("btn-cert-back").textContent = isPreview ? "◀ 처음으로" : "◀ 앨범으로";
+    $("btn-clear-sig").hidden = isPreview;
+    $("btn-download-png").hidden = isPreview;
+    $("btn-reset-all").hidden = isPreview;
 
     renderEmblem($("cert-emblem-slot"), null);
 
-    // 모은 배지 5개
+    // 모은 배지 5개 (예시 보기에서는 5개 모두 컬러로 표시)
     const strip = $("cert-badge-strip");
     strip.innerHTML = "";
     strip.style.flexDirection = "column";
@@ -1561,7 +1671,7 @@
     APP_DATA.values.forEach((v) => {
       const badge = document.createElement("div");
       badge.className = "badge-slot badge-slot-cert";
-      fillBadgeSlot(badge, v, state.earned.has(v.id), null);
+      fillBadgeSlot(badge, v, isPreview ? true : state.earned.has(v.id), null);
       row.appendChild(badge);
       if (v.badge && v.badge.image && v.badge.isAiGenerated) anyBadgeAi = true;
     });
@@ -1629,6 +1739,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (state.certPreviewMode) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       state.isDrawing = true;
@@ -1643,7 +1754,7 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!state.isDrawing) return;
+      if (state.certPreviewMode || !state.isDrawing) return;
       e.preventDefault();
       const p = getPos(e);
       ctx.lineTo(p.x, p.y);
@@ -2271,6 +2382,22 @@
     $("btn-open-missions").addEventListener("click", () => {
       sfxClick();
       showScreen("missions");
+    });
+
+    $("btn-open-cert-example").addEventListener("click", () => {
+      sfxClick();
+      state.certPreviewMode = true;
+      showScreen("certificate");
+    });
+
+    $("btn-cert-back").addEventListener("click", () => {
+      sfxClick();
+      if (state.certPreviewMode) {
+        exitCertPreview();
+        showScreen("start");
+      } else {
+        showScreen("hub");
+      }
     });
 
     $("btn-comics-back").addEventListener("click", () => {

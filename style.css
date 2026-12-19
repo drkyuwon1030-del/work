@@ -525,6 +525,8 @@ input {
 .start-bottom-btns {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
 }
@@ -607,13 +609,13 @@ input {
 /* 그림의 5개 원형 발판 위에 놓이는 가치 버튼 */
 .value-card {
   position: absolute;
-  transform: translate(-50%, -86%);
-  width: clamp(122px, 12.6vw, 170px);
+  transform: translate(-50%, -94%);
+  width: clamp(112px, min(11.4vw, 22vh), 160px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: clamp(6px, 0.7vw, 10px) clamp(8px, 0.8vw, 10px);
+  padding: clamp(5px, 0.65vw, 9px) clamp(6px, 0.75vw, 10px);
   background: rgba(255, 255, 255, 0.92);
   border: var(--border-w) solid var(--ink);
   border-radius: 14px;
@@ -624,7 +626,7 @@ input {
 }
 
 .value-card:hover {
-  transform: translate(-50%, -92%);
+  transform: translate(-50%, -99%);
   box-shadow: 6px 8px 0 var(--ink);
 }
 
@@ -1828,9 +1830,11 @@ input {
 .cite-slides-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: clamp(6px, 1vw, 13px);
   flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .cite-slide-card {
@@ -1838,52 +1842,59 @@ input {
   border-radius: 11px;
   background: #ffffff;
   box-shadow: var(--shadow-sm);
-  padding: clamp(5px, 0.8vh, 12px) clamp(6px, 0.9vw, 11px);
+  padding: clamp(4px, 0.65vh, 10px) clamp(6px, 0.85vw, 10px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  gap: clamp(2px, 0.4vh, 5px);
+  gap: clamp(2px, 0.35vh, 4px);
+  height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
 .cite-slide-visual {
-  font-size: clamp(24px, min(3vw, 4.9vh), 44px);
+  font-size: clamp(20px, min(2.4vw, 3.8vh), 36px);
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .cite-slide-title {
   font-family: var(--font-pixel);
-  font-size: clamp(12px, min(1.2vw, 2vh), 17px);
+  font-size: clamp(11.5px, min(1.15vw, 1.9vh), 16.5px);
   color: var(--ink);
+  line-height: 1.15;
+  flex-shrink: 0;
 }
 
 .cite-slide-desc {
-  font-size: clamp(10.5px, min(1vw, 1.7vh), 14px);
+  font-size: clamp(10px, min(0.95vw, 1.6vh), 13.5px);
   color: var(--ink-soft);
   line-height: 1.15;
+  flex-shrink: 0;
 }
 
 .cite-drop-zone {
   width: 100%;
-  min-height: clamp(28px, 5.2vh, 52px);
+  flex: 0 1 auto;
+  min-height: 0;
   border: 2px dashed var(--gray-slot-dark);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--soda);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 6px;
+  padding: clamp(3px, 0.55vh, 6px) 6px;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: clamp(10.5px, min(1vw, 1.7vh), 14px);
-  line-height: 1.15;
+  font-size: clamp(10px, min(0.95vw, 1.58vh), 13.5px);
+  line-height: 1.18;
   color: var(--ink);
   cursor: pointer;
   word-break: keep-all;
   touch-action: manipulation;
+  overflow: hidden;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1916,7 +1927,7 @@ input {
 .cite-tray-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(4px, 0.7vh, 9px) clamp(6px, 0.9vw, 11px);
+  gap: clamp(4px, 0.65vh, 8px) clamp(6px, 0.9vw, 11px);
   flex: 0 0 auto;
 }
 
@@ -2488,6 +2499,15 @@ input {
   background: #fff;
   cursor: crosshair;
   touch-action: none;
+}
+
+#signature-canvas.is-readonly {
+  cursor: default;
+  background: #f9fafb;
+}
+
+.cert-name-input[readonly] {
+  background: #f9fafb;
 }
 
 .cert-action-bar {
