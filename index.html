@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>서울무학초등학교 · AI·에듀테크 활용 약속</title>
+    <meta name="description" content="서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만든 서울무학초등학교 AI·에듀테크 활용 약속 웹앱입니다." />
+    <meta property="og:title" content="서울무학초등학교 · AI·에듀테크 활용 약속" />
+    <meta property="og:description" content="5대 핵심 가치를 익히고 AI·에듀테크 활용 약속 다짐서를 완성해 보세요." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Poor+Story&display=swap" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="viewport" aria-label="AI·에듀테크 활용 약속 웹앱">
+      <!-- 디벗 가로 16:10 스테이지 (스크롤 없음) -->
+      <div class="os-stage" id="os-stage">
+        <!-- 맨 위 전체 소리 켜짐/꺼짐 버튼 하나만 -->
+        <div class="global-sound-bar">
+          <button type="button" class="btn btn-sm btn-secondary global-sound-btn" id="btn-global-sound" aria-pressed="true">
+            소리 켜짐
+          </button>
+        </div>
+
+        <!-- 1. 시작 화면 -->
+        <section class="screen active" id="screen-start" aria-label="시작 화면">
+          <div class="guideline-top-banner" id="guideline-top-banner">
+            서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만들었습니다.
+          </div>
+
+          <div class="window start-window">
+            <div class="window-header theme-mint">
+              <div class="window-title">
+                <span id="start-win-title">서울무학초등학교 · 크루 데뷔 연습실</span>
+              </div>
+              <div class="window-controls" aria-hidden="true">
+                <span class="win-btn">_</span>
+                <span class="win-btn">□</span>
+                <span class="win-btn">×</span>
+              </div>
+            </div>
+            <div class="window-body start-body">
+              <div class="start-hero-row">
+                <div class="emblem-slot-wrap">
+                  <div class="emblem-placeholder" id="start-emblem-slot">교표</div>
+                  <p class="ai-credit" id="start-emblem-ai" hidden>생성형 AI로 제작</p>
+                </div>
+                <div class="start-copy">
+                  <p class="start-school-tag" id="start-school-tag">서울무학초등학교</p>
+                  <h1 class="start-title" id="start-main-title">AI·에듀테크<br />활용 약속</h1>
+                  <p class="start-desc" id="start-lead-text"></p>
+                </div>
+              </div>
+
+              <div class="start-value-row" id="start-value-row" aria-label="5대 핵심 가치"></div>
+
+              <div class="start-actions">
+                <button type="button" class="btn btn-primary btn-xl" id="btn-start">
+                  약속 시작하기 ▶
+                </button>
+              </div>
+
+              <div class="start-bottom-bar">
+                <p class="privacy-note" id="start-privacy-note"></p>
+                <div class="start-bottom-btns">
+                  <button type="button" class="btn btn-secondary btn-sticker-entry" id="btn-open-comics">
+                    만화 모아보기
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sticker-entry" id="btn-open-stickers">
+                    스티커 인쇄
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="bg-ai-credit" id="start-bg-credit">배경 그림: 생성형 AI로 제작</p>
+        </section>
+
+        <!-- 2. 바탕화면 (5대 핵심 가치 앨범) -->
+        <section class="screen" id="screen-hub" aria-label="바탕화면 5대 핵심 가치 앨범">
+          <div class="window full-window">
+            <div class="window-header theme-lavender">
+              <div class="window-title">
+                <span id="hub-win-title">서울무학초등학교 · 내 데뷔 앨범 (5대 핵심 가치)</span>
+              </div>
+              <div class="hub-header-right">
+                <span class="progress-text" id="hub-progress-text">모은 배지 0 / 5</span>
+                <div class="window-controls" aria-hidden="true">
+                  <span class="win-btn">_</span>
+                  <span class="win-btn">□</span>
+                  <span class="win-btn">×</span>
+                </div>
+              </div>
+            </div>
+            <div class="window-body hub-body">
+              <div class="hub-top-banner">
+                <p class="hub-guide" id="hub-guide-text">
+                  아래 폴더를 눌러 5대 핵심 가치 배지를 모두 모아 보세요!
+                </p>
+                <button type="button" class="btn btn-lemon" id="btn-open-cert" disabled>
+                  다짐서 만들기 (0/5)
+                </button>
+              </div>
+
+              <div class="hub-map-stage">
+                <div class="album-grid" id="album-grid"></div>
+              </div>
+
+              <div class="hub-footer-bar">
+                <div class="pixel-bar-wrap" aria-label="배지 수집 진행률">
+                  <div class="pixel-bar-fill" id="hub-progress-bar" style="width: 0%;"></div>
+                </div>
+                <span class="pixel-bar-caption" id="hub-bar-caption">데뷔 준비 중 · 0%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 4컷 만화 (그림 넣기 전 자동 건너뜀, 한 컷씩 6초 자동 진행) -->
+        <section class="screen" id="screen-comic" aria-label="4컷 만화 화면">
+          <div class="window full-window">
+            <div class="window-header" id="comic-header">
+              <div class="window-title">
+                <span id="comic-window-title">01. 주도성 · 만화</span>
+              </div>
+              <div class="step-tabs" id="comic-step-tabs" aria-label="학습 단계"></div>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-comic-preview-back" hidden>◀ 만화 목록으로</button>
+            </div>
+            <div class="window-body comic-stage-body">
+              <div class="comic-viewer">
+                <div class="comic-frame" id="comic-frame">
+                  <img id="comic-active-img" src="" alt="만화 장면" />
+                  <div class="comic-bubble" id="comic-bubble" hidden>
+                    <span class="comic-bubble-speaker" id="comic-bubble-speaker"></span>
+                    <span class="comic-bubble-text" id="comic-bubble-text"></span>
+                  </div>
+                </div>
+                <p class="ai-credit ai-credit-center comic-ai-note" id="comic-ai-credit" hidden>그림·목소리: 생성형 AI로 제작</p>
+              </div>
+              <div class="comic-progress-track" aria-label="만화 진행 바">
+                <div class="comic-progress-fill" id="comic-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 설명 (가치별) -->
+        <section class="screen" id="screen-explain" aria-label="핵심 가치 설명 화면">
+          <div class="window full-window">
+            <div class="window-header" id="explain-header">
+              <div class="window-title">
+                <span id="explain-window-title">01. 주도성 · 설명</span>
+              </div>
+              <div class="step-tabs" id="explain-step-tabs" aria-label="학습 단계"></div>
+            </div>
+            <div class="window-body stage-body">
+              <div class="explain-layout">
+                <div class="explain-visual-card" id="explain-visual-card">
+                  <div class="badge-slot badge-slot-lg" id="explain-badge-slot"></div>
+                  <p class="ai-credit" id="explain-badge-ai" hidden>배지 그림: 생성형 AI로 제작</p>
+                  <p class="explain-value-index" id="explain-value-index">핵심 가치 01 / 05</p>
+                </div>
+                <div class="explain-text-col">
+                  <div class="chat-bubble-box">
+                    <div class="bubble-label" id="explain-value-label">주도성 설명</div>
+                    <p class="explain-kid-text" id="explain-desc-text">(설명 자리)</p>
+                    <p class="explain-source-text" id="explain-source-text"></p>
+                  </div>
+                </div>
+              </div>
+              <div class="stage-nav">
+                <button type="button" class="btn btn-secondary" id="btn-explain-prev">◀ 바탕화면</button>
+                <button type="button" class="btn btn-primary" id="btn-explain-next">다음: 약속 ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 상황 미션 (내용 넣기 전 자동 건너뜀) -->
+        <section class="screen" id="screen-mission" aria-label="상황 미션 화면">
+          <div class="window full-window">
+            <div class="window-header" id="mission-header">
+              <div class="window-title">
+                <span id="mission-window-title">01. 주도성 · 미션</span>
+              </div>
+              <div class="step-tabs" id="mission-step-tabs" aria-label="학습 단계"></div>
+            </div>
+            <div class="window-body stage-body">
+              <div class="mission-slot-box" id="mission-slot-box"></div>
+              <div class="stage-nav">
+                <button type="button" class="btn btn-secondary" id="btn-mission-prev">◀ 설명</button>
+                <button type="button" class="btn btn-primary" id="btn-mission-next">다음: 약속 ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 약속 체크 (가치별 3개) -->
+        <section class="screen" id="screen-pledge" aria-label="약속 체크 화면">
+          <div class="window full-window">
+            <div class="window-header" id="pledge-header">
+              <div class="window-title">
+                <span id="pledge-window-title">01. 주도성 · 약속</span>
+              </div>
+              <div class="step-tabs" id="pledge-step-tabs" aria-label="학습 단계"></div>
+            </div>
+            <div class="window-body stage-body">
+              <div class="pledge-head-row">
+                <h2 class="stage-heading" id="pledge-heading">약속 3개를 모두 체크해 주세요!</h2>
+                <span class="pledge-counter" id="pledge-counter">0 / 3 완료</span>
+              </div>
+              <div class="pledge-list" id="pledge-list"></div>
+              <div class="stage-nav">
+                <button type="button" class="btn btn-secondary" id="btn-pledge-prev">◀ 설명</button>
+                <button type="button" class="btn btn-primary btn-badge-claim" id="btn-claim-badge" disabled>
+                  ★ 배지 받기! (3개 모두 체크)
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. 다짐서 (가로형 상장형 Y2K 창 프레임) -->
+        <section class="screen" id="screen-certificate" aria-label="완성 다짐서 화면">
+          <div class="window full-window cert-outer-window">
+            <div class="window-header theme-lemon">
+              <div class="window-title">
+                <span id="cert-win-title">서울무학초등학교 · AI·에듀테크 활용 약속 다짐서</span>
+              </div>
+              <div class="window-controls" aria-hidden="true">
+                <span class="win-btn">_</span>
+                <span class="win-btn">□</span>
+                <span class="win-btn">×</span>
+              </div>
+            </div>
+            <div class="window-body cert-shell-body">
+              <div class="cert-paper" id="cert-paper">
+                <div class="cert-paper-head">
+                  <div class="cert-emblem-wrap">
+                    <div class="emblem-placeholder emblem-sm" id="cert-emblem-slot">교표</div>
+                  </div>
+                  <div class="cert-title-group">
+                    <div class="cert-kicker" id="cert-kicker">서울무학초등학교 · 크루 데뷔 임명장</div>
+                    <h2 class="cert-main-title" id="cert-main-title">AI·에듀테크 활용 약속</h2>
+                  </div>
+                  <div class="cert-badge-strip" id="cert-badge-strip" aria-label="모은 배지 5개"></div>
+                </div>
+
+                <!-- 가치별 약속 15개 전체 -->
+                <div class="cert-pledges-grid" id="cert-pledges-grid"></div>
+
+                <!-- 다짐 문구 -->
+                <div class="cert-vow-bar" id="cert-vow-text"></div>
+
+                <!-- 날짜 / 이름 / 서명 -->
+                <div class="cert-sign-row">
+                  <div class="cert-date-box">
+                    <span class="cert-field-label">다짐한 날</span>
+                    <span class="cert-date-value" id="cert-date-value"></span>
+                  </div>
+                  <div class="cert-name-box">
+                    <label class="cert-field-label" for="cert-name-input">이름</label>
+                    <input
+                      type="text"
+                      id="cert-name-input"
+                      class="cert-name-input"
+                      maxlength="16"
+                      placeholder="여기에 이름 입력"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="cert-sig-box">
+                    <span class="cert-field-label">서명 (손가락·마우스로 그리기)</span>
+                    <canvas id="signature-canvas" width="440" height="100" aria-label="서명 입력 칸"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cert-action-bar">
+                <button type="button" class="btn btn-secondary" data-nav="hub">◀ 앨범으로</button>
+                <button type="button" class="btn btn-secondary" id="btn-clear-sig">서명 다시 쓰기</button>
+                <button type="button" class="btn btn-primary btn-download-png" id="btn-download-png">
+                  PNG로 내려받기 ↓
+                </button>
+                <button type="button" class="btn btn-danger" id="btn-reset-all">처음으로</button>
+              </div>
+              <p class="cert-feedback" id="cert-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. 인쇄용 스티커 2종 화면 (첫 화면 '스티커 인쇄' 버튼으로 진입) -->
+        <section class="screen" id="screen-stickers" aria-label="인쇄용 스티커 화면">
+          <div class="window full-window">
+            <div class="window-header theme-pink">
+              <div class="window-title">
+                <span id="stickers-win-title">서울무학초등학교 · 인쇄용 스티커 2종</span>
+              </div>
+              <div class="window-controls" aria-hidden="true">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-stickers-back">◀ 처음으로</button>
+              </div>
+            </div>
+            <div class="window-body stickers-body">
+              <div class="stickers-preview-grid">
+                <!-- 1. 디벗 부착용 이름표 -->
+                <div class="sticker-preview-col">
+                  <h2 class="sticker-col-title">1. 디벗 부착용 이름표 (가로형)</h2>
+                  <div class="sticker-nameplate" id="sticker-nameplate">
+                    <div class="np-top-row">
+                      <div class="np-emblem-wrap">
+                        <img id="np-emblem-img" src="images/muhak_emblem.png" alt="서울무학초등학교 교표" />
+                      </div>
+                      <div class="np-school-info">
+                        <div class="np-school-name" id="np-school-name">서울무학초등학교</div>
+                        <div class="np-promise-name" id="np-promise-name">AI·에듀테크 활용 약속</div>
+                      </div>
+                      <div class="np-blank-line">__학년 __반 __번 이름______</div>
+                    </div>
+                    <div class="np-badges-row" id="np-badges-row"></div>
+                  </div>
+                  <p class="ai-credit">배지 그림: 생성형 AI로 제작</p>
+                </div>
+
+                <!-- 2. 실천 점검용 스티커 (A4 시트) -->
+                <div class="sticker-preview-col">
+                  <h2 class="sticker-col-title">2. 실천 점검용 스티커 (A4 시트 · 30개)</h2>
+                  <div class="sticker-a4-sheet" id="sticker-a4-sheet">
+                    <div class="a4-badge-grid" id="a4-badge-grid"></div>
+                    <p class="a4-sheet-credit">배지 그림: 생성형 AI로 제작</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stickers-action-bar">
+                <button type="button" class="btn btn-primary btn-xl" id="btn-print-stickers">인쇄</button>
+                <button type="button" class="btn btn-lemon btn-xl" id="btn-save-stickers-png">PNG로 저장</button>
+              </div>
+              <p class="cert-feedback" id="stickers-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. 만화 모아보기 화면 (첫 화면 '만화 모아보기' 버튼으로 진입, 배지 진행과 무관) -->
+        <section class="screen" id="screen-comics" aria-label="만화 모아보기 화면">
+          <div class="window full-window">
+            <div class="window-header theme-lavender">
+              <div class="window-title">
+                <span id="comics-win-title">서울무학초등학교 · 5대 핵심 가치 만화 모아보기</span>
+              </div>
+              <div class="window-controls">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-comics-back">◀ 처음으로</button>
+              </div>
+            </div>
+            <div class="window-body comics-body">
+              <p class="comics-lead">보고 싶은 만화를 골라 보세요. 학생의 배지 진행에는 영향을 주지 않아요.</p>
+              <div class="comics-grid" id="comics-collection-grid"></div>
+              <p class="ai-credit ai-credit-center">그림·목소리: 생성형 AI로 제작</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. 배지 획득 팝업 연출 -->
+        <div class="modal-overlay" id="modal-badge" role="dialog" aria-modal="true" aria-labelledby="badge-modal-title" hidden>
+          <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+          <div class="window badge-popup-window">
+            <div class="window-header" id="badge-popup-header">
+              <div class="window-title">
+                <span id="badge-popup-win-title">새 배지 도착!</span>
+              </div>
+              <div class="window-controls" aria-hidden="true">
+                <span class="win-btn">×</span>
+              </div>
+            </div>
+            <div class="window-body badge-popup-body">
+              <div class="badge-loading-phase" id="badge-loading-phase">
+                <p class="badge-loading-title" id="badge-loading-title">배지 준비 중...</p>
+                <div class="popup-progress-track">
+                  <div class="popup-progress-fill" id="popup-progress-fill"></div>
+                </div>
+                <p class="badge-loading-percent" id="badge-loading-percent">0%</p>
+              </div>
+
+              <div class="badge-reveal-phase" id="badge-reveal-phase" hidden>
+                <div class="badge-slot badge-slot-xl" id="badge-reveal-slot"></div>
+                <p class="ai-credit" id="badge-reveal-ai" hidden>배지 그림: 생성형 AI로 제작</p>
+                <h2 class="badge-reveal-title" id="badge-modal-title">주도성 배지 획득!</h2>
+                <p class="badge-reveal-msg" id="badge-reveal-msg"></p>
+                <button type="button" class="btn btn-primary btn-xl" id="btn-badge-continue">
+                  바탕화면으로 돌아가기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 처음으로 초기화 확인 창 (window.confirm 대체) -->
+        <div class="modal-overlay" id="modal-reset" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+          <div class="window confirm-window">
+            <div class="window-header theme-pink">
+              <div class="window-title">
+                <span>처음으로 돌아가기</span>
+              </div>
+            </div>
+            <div class="window-body confirm-body">
+              <h2 class="confirm-title" id="reset-modal-title">모은 배지와 이름·서명이 모두 지워져요.</h2>
+              <p class="confirm-desc">처음 화면부터 다시 시작할까요?</p>
+              <div class="confirm-actions">
+                <button type="button" class="btn btn-secondary" id="btn-reset-cancel">취소</button>
+                <button type="button" class="btn btn-danger" id="btn-reset-confirm">네, 처음으로</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 고정 작업 표시줄 (배지 5칸 트레이) -->
+        <footer class="taskbar" id="taskbar" aria-label="배지 작업 표시줄" hidden>
+          <button type="button" class="taskbar-home-btn" id="btn-taskbar-home">
+            <span aria-hidden="true">⌂</span>
+            <span>바탕화면</span>
+          </button>
+          <div class="taskbar-badges" id="taskbar-badges" aria-label="모은 배지 5칸"></div>
+          <div class="taskbar-right">
+            <button type="button" class="taskbar-cert-btn" id="btn-taskbar-cert" disabled>
+              다짐서 0/5
+            </button>
+          </div>
+        </footer>
+
+      </div>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
