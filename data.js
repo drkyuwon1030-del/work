@@ -93,7 +93,21 @@ const APP_DATA = {
       description: "기술은 도구일 뿐, 생각하고 판단하는 주인은 나예요.",
       descriptionSource: "근거: 5대 핵심 가치 · 15쪽",
       // 상황 미션 (null이면 건너뜀)
-      mission: null,
+      mission: {
+        type: "order",
+        title: "AI 쓰기 전 내 생각 잠금 풀기",
+        situation: "과학 시간, \"우리 동네 숲을 지키는 방법\"을 발표하려고 디벗 AI 도우미를 켰어요.",
+        instruction: "내가 먼저 생각하고 판단하는 주인이 되려면 어떤 차례로 해야 할지 순서대로 눌러요.",
+        appTitle: "디벗 AI 학습 도우미 · 질문 잠금 화면",
+        hint: "AI에게 먼저 묻기 전에 내 생각을 먼저 적어 두고, AI가 알려 준 답도 꼭 다시 확인해 봐요.",
+        lesson: "기술은 도구일 뿐이에요. 디벗을 쓰기 전 스스로 먼저 생각하고, 찾은 정보도 책이나 선생님께 다시 확인해요.",
+        items: [
+          { id: "m1-a", emoji: "📚", text: "AI 답이 맞는지 교과서나 선생님께 확인하기", order: 3 },
+          { id: "m1-b", emoji: "📝", text: "공책에 내 생각을 1~2줄 먼저 적기", order: 1 },
+          { id: "m1-c", emoji: "🎤", text: "내 말로 정리해 발표 자료 완성하기", order: 4 },
+          { id: "m1-d", emoji: "🔎", text: "궁금한 점을 콕 집어 AI에 질문하기", order: 2 }
+        ]
+      },
       // 약속 3개
       pledges: [
         { text: "디벗과 에듀테크를 쓰기 전, 스스로 먼저 생각하는 시간을 갖겠습니다.", cite: "(활용 전·40쪽)" },
@@ -153,7 +167,23 @@ const APP_DATA = {
       },
       description: "나의 배움과 성장에 도움이 될 때에만 바르게 써요.",
       descriptionSource: "근거: 5대 핵심 가치 · 15쪽",
-      mission: null,
+      mission: {
+        type: "dismiss_notifications",
+        previewEmoji: "🔕",
+        title: "공부와 상관없는 알림 닫기",
+        situation: "수학 분수 문제를 푸는 중, 디벗 화면 오른쪽에 알림이 한꺼번에 떴어요.",
+        instruction: "오늘 공부와 상관없는 알림만 오른쪽 ✕ 버튼을 눌러 닫아요.",
+        appTitle: "수학 시간 · 디벗 알림 센터",
+        hint: "수업이나 학교 안내가 아닌 놀이·추천 영상·쇼핑 광고 알림만 골라 닫아 보세요.",
+        lesson: "디벗은 공부 도구예요. 단순한 재미나 호기심으로 다른 화면을 열지 않고, 오늘 학습 목표에 맞게 바르게 써요.",
+        items: [
+          { id: "m2-1", emoji: "🎮", text: "\"새 펫 꾸미기 이벤트! 지금 접속하면 코인 2배\"", shouldClose: true },
+          { id: "m2-2", emoji: "💬", text: "\"학급 톡: 내일 준비물 안내가 올라왔어요\"", shouldClose: false },
+          { id: "m2-3", emoji: "🎬", text: "\"추천 영상: 3분 만에 웃겨 주는 고양이 모음\"", shouldClose: true },
+          { id: "m2-4", emoji: "📐", text: "\"오늘 배운 분수 퀴즈가 도착했어요\"", shouldClose: false },
+          { id: "m2-5", emoji: "🛍️", text: "\"친구들이 많이 본 캐릭터 필통 신상 구경하기\"", shouldClose: true }
+        ]
+      },
       pledges: [
         { text: "디벗과 에듀테크는 공부 도구이므로 수업 목적으로만 사용하겠습니다.", cite: "(활용 전·40쪽)" },
         { text: "단순한 재미나 호기심이 아니라, 오늘 학습 목표에 맞게 활용하겠습니다.", cite: "(활용 중·40쪽)" },
@@ -212,7 +242,24 @@ const APP_DATA = {
       },
       description: "누구도 소외되지 않고 친구들과 함께 참여하고 배워요.",
       descriptionSource: "근거: 5대 핵심 가치 · 15쪽",
-      mission: null,
+      mission: {
+        type: "rewrite_chat",
+        previewEmoji: "💬",
+        title: "속상한 말을 친절한 말로 바꾸기",
+        situation: "모둠 발표 자료를 만드는 중, 한 친구가 사진 올리는 버튼을 못 찾아서 늦어지고 있어요.",
+        instruction: "내 입력창의 답답한 말을 지우고, 친구를 돕고 함께하는 따뜻한 문장을 골라 고쳐 써요.",
+        appTitle: "모둠 활동 채팅방",
+        friendMessage: "나 사진 올리는 버튼이 어딨는지 모르겠어… 조금만 기다려 줘.",
+        initialDraft: "아 왜 이렇게 느려? 비켜 봐, 내가 빨리 다 할게.",
+        hint: "친구를 빼거나 대신해 주기보다, 친구도 직접 해 볼 수 있게 도와주는 말을 골라 보세요.",
+        lesson: "누구도 소외되지 않고 함께 배워요. 디벗 사용이 어려운 친구가 있으면 기꺼이 도와주며 같이 성장해요.",
+        items: [
+          { id: "m3-1", emoji: "🏃", text: "\"시간 없으니까 이번엔 그냥 구경만 하고 있어.\"", correct: false },
+          { id: "m3-2", emoji: "🤝", text: "\"어디가 어려워? 내가 옆에서 천천히 같이 눌러 볼게!\"", correct: true },
+          { id: "m3-3", emoji: "🤫", text: "\"안 되면 선생님 오실 때까지 가만히 기다려.\"", correct: false },
+          { id: "m3-4", emoji: "⚡", text: "\"내가 화면 공유로 대신 넣어 줄 테니 말만 해.\"", correct: false }
+        ]
+      },
       pledges: [
         { text: "선생님·친구와 함께 협력하며 사용할 자세를 미리 준비하겠습니다.", cite: "(활용 전·40쪽)" },
         { text: "디벗과 에듀테크 사용이 어려운 친구를 기꺼이 함께 도와주겠습니다.", cite: "(활용 중·40쪽)" },
@@ -271,7 +318,23 @@ const APP_DATA = {
       },
       description: "몸과 마음, 소중한 내 정보를 위험으로부터 지켜요.",
       descriptionSource: "근거: 5대 핵심 가치 · 15쪽",
-      mission: null,
+      mission: {
+        type: "find_privacy",
+        previewEmoji: "⭐",
+        title: "사진 속 개인정보 찾아 가리기",
+        situation: "우리 모둠 작품을 학급 게시판에 올리려고 찍은 사진을 확인하고 있어요.",
+        instruction: "사진 속에 보이는 개인정보를 모두 찾아 눌러 별 스티커로 가려요.",
+        appTitle: "학급 게시판 · 사진 올리기 전 확인",
+        hint: "작품이나 교실 물건은 괜찮아요. 다른 사람이 나를 알아낼 수 있는 이름·번호·계정 정보만 찾아 가려 봐요.",
+        lesson: "이름·주소·전화번호와 계정 정보는 소중한 개인정보예요. 남에게 알리지 않고 그대로 드러나지 않게 꼭 지켜요.",
+        items: [
+          { id: "m4-1", emoji: "🏷️", label: "공책 이름표", text: "4학년 2반 김지민", isPrivate: true, pos: "hotspot-notebook" },
+          { id: "m4-2", emoji: "📱", label: "계정 비밀번호 메모", text: "아이디 · 비번 메모", isPrivate: true, pos: "hotspot-tablet" },
+          { id: "m4-3", emoji: "📞", label: "집 전화번호", text: "010-1234-5678", isPrivate: true, pos: "hotspot-phone" },
+          { id: "m4-4", emoji: "🪴", label: "창가 화분과 연필꽂이", text: "이름 없는 화분", isPrivate: false, pos: "hotspot-plant" },
+          { id: "m4-5", emoji: "🎨", label: "무지개 숲 작품", text: "우리 모둠 그림", isPrivate: false, pos: "hotspot-art" }
+        ]
+      },
       pledges: [
         { text: "이름·주소·전화번호와 계정 정보 같은 개인정보를 남에게 알리지 않고 입력하지 않겠습니다.", cite: "(활용 전·40쪽)" },
         { text: "수업 중에 디벗으로 게임·유튜브·SNS 같은 무관한 콘텐츠를 보지 않겠습니다.", cite: "(활용 중·40쪽)" },
@@ -330,7 +393,27 @@ const APP_DATA = {
       },
       description: "도구 사용과 자료 출처를 정직하게 밝혀 믿음을 쌓아요.",
       descriptionSource: "근거: 5대 핵심 가치 · 15쪽",
-      mission: null,
+      mission: {
+        type: "drag_citation",
+        previewEmoji: "🏷️",
+        title: "가져온 자료에 출처 붙이기",
+        situation: "우주 발표 슬라이드를 다 만들었는데, 사진과 설명의 출처 칸이 아직 비어 있어요.",
+        instruction: "아래 출처 딱지를 끌어다 알맞은 발표 카드의 빈 출처 칸에 붙여요. (눌러서 옮길 수도 있어요!)",
+        appTitle: "우주 발표 자료 · 슬라이드 편집 창",
+        hint: "\"인터넷에서 검색함\"처럼 흐릿한 말 대신, 정확한 누리집·책 쪽수·내가 직접 한 부분을 골라 붙여 봐요.",
+        lesson: "결과물을 만들 때는 가져온 자료의 출처를 정직하게 밝히고, 내가 스스로 생각하고 만든 부분도 구분해 표시해요.",
+        slots: [
+          { id: "saturn", emoji: "🪐", title: "토성 사진 카드", desc: "멋진 토성 고리 사진" },
+          { id: "planet_size", emoji: "📏", title: "행성 크기 글 카드", desc: "지구와 목성 크기 비교" },
+          { id: "spaceship", emoji: "🚀", title: "직접 그린 우주선 카드", desc: "내가 상상해 그린 우주선" }
+        ],
+        items: [
+          { id: "m5-1", emoji: "🛰️", text: "\"국립과천과학관 누리집 (토성 사진)\"", target: "saturn" },
+          { id: "m5-2", emoji: "📖", text: "\"과학 교과서 68쪽 (행성 크기 설명)\"", target: "planet_size" },
+          { id: "m5-3", emoji: "✏️", text: "\"내가 직접 그린 그림 (나만의 우주선)\"", target: "spaceship" },
+          { id: "m5-4", emoji: "🌐", text: "\"인터넷에서 검색함\"", target: null }
+        ]
+      },
       pledges: [
         { text: "디벗과 에듀테크를 써도 되는 범위를 선생님께 미리 안내받겠습니다.", cite: "(활용 전·40쪽)" },
         { text: "결과물을 만들 때 가져온 자료의 출처를 정직하게 밝히고 표시하겠습니다.", cite: "(활용 중·40쪽)" },

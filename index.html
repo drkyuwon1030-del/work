@@ -68,6 +68,9 @@
                   <button type="button" class="btn btn-secondary btn-sticker-entry" id="btn-open-comics">
                     만화 모아보기
                   </button>
+                  <button type="button" class="btn btn-secondary btn-sticker-entry" id="btn-open-missions">
+                    미션 모아보기
+                  </button>
                   <button type="button" class="btn btn-secondary btn-sticker-entry" id="btn-open-stickers">
                     스티커 인쇄
                   </button>
@@ -187,13 +190,10 @@
                 <span id="mission-window-title">01. 주도성 · 미션</span>
               </div>
               <div class="step-tabs" id="mission-step-tabs" aria-label="학습 단계"></div>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-mission-prev">◀ 설명</button>
             </div>
-            <div class="window-body stage-body">
+            <div class="window-body stage-body mission-stage-body">
               <div class="mission-slot-box" id="mission-slot-box"></div>
-              <div class="stage-nav">
-                <button type="button" class="btn btn-secondary" id="btn-mission-prev">◀ 설명</button>
-                <button type="button" class="btn btn-primary" id="btn-mission-next">다음: 약속 ▶</button>
-              </div>
             </div>
           </div>
         </section>
@@ -358,6 +358,24 @@
               <p class="comics-lead">보고 싶은 만화를 골라 보세요. 학생의 배지 진행에는 영향을 주지 않아요.</p>
               <div class="comics-grid" id="comics-collection-grid"></div>
               <p class="ai-credit ai-credit-center">그림·목소리: 생성형 AI로 제작</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. 미션 모아보기 화면 (첫 화면 '미션 모아보기' 버튼으로 진입, 배지 진행과 무관) -->
+        <section class="screen" id="screen-missions" aria-label="미션 모아보기 화면">
+          <div class="window full-window">
+            <div class="window-header theme-mint">
+              <div class="window-title">
+                <span id="missions-win-title">서울무학초등학교 · 5대 핵심 가치 미션 모아보기</span>
+              </div>
+              <div class="window-controls">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-missions-back">◀ 처음으로</button>
+              </div>
+            </div>
+            <div class="window-body comics-body">
+              <p class="comics-lead">해 보고 싶은 미션을 골라 보세요. 학생의 배지 진행에는 영향을 주지 않아요.</p>
+              <div class="comics-grid" id="missions-collection-grid"></div>
             </div>
           </div>
         </section>

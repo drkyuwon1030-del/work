@@ -22,7 +22,8 @@
     comicAudio: null,
     comicAdvanceTimeout: null,
     comicCutHandler: null,
-    comicPreviewMode: false
+    comicPreviewMode: false,
+    missionPreviewMode: false
   };
 
   // DOM 단축
@@ -153,19 +154,22 @@
     const target = $(`screen-${name}`);
     if (target) target.classList.add("active");
 
-    // 하단 작업 표시줄은 시작·다짐서·스티커·만화 모아보기 화면(및 모아보기 재생)을 제외한 화면에서 표시
+    // 하단 작업 표시줄은 시작·다짐서·스티커·모아보기 화면(및 모아보기 재생)을 제외한 화면에서 표시
     const hideTaskbar =
       name === "start" ||
       name === "certificate" ||
       name === "stickers" ||
       name === "comics" ||
-      (name === "comic" && state.comicPreviewMode);
+      name === "missions" ||
+      (name === "comic" && state.comicPreviewMode) ||
+      (name === "mission" && state.missionPreviewMode);
     $("taskbar").hidden = hideTaskbar;
 
     if (name === "hub") renderHub();
     if (name === "certificate") renderCertificate();
     if (name === "stickers") renderStickers();
     if (name === "comics") renderComicsCollection();
+    if (name === "missions") renderMissionsCollection();
     renderTaskbar();
   }
 
@@ -191,6 +195,7 @@
   // 가치 들어가기 (만화가 비어 있으면 설명부터 시작!)
   function enterValue(index) {
     state.comicPreviewMode = false;
+    state.missionPreviewMode = false;
     state.currentValueIndex = index;
     const value = APP_DATA.values[index];
     if (hasComic(value)) {
@@ -556,6 +561,53 @@
     });
   }
 
+  // 11. 미션 모아보기 화면 (5종 선택 체험, 배지·진행 상태에 영향 없음)
+  function renderMissionsCollection() {
+    $("missions-win-title").textContent = `${APP_DATA.schoolName} · 5대 핵심 가치 미션 모아보기`;
+    const grid = $("missions-collection-grid");
+    grid.innerHTML = "";
+
+    APP_DATA.values.forEach((v) => {
+      if (!v.mission) return;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "comic-pick-card";
+
+      const head = document.createElement("div");
+      head.className = "comic-pick-head";
+      head.style.backgroundColor = v.accentColor || v.headerBg;
+      head.textContent = `${v.num} ${v.name}`;
+
+      const thumb = document.createElement("div");
+      thumb.className = "mission-pick-thumb";
+      thumb.style.backgroundColor = v.softBg || "#fffdf9";
+      const emoji = document.createElement("div");
+      emoji.className = "mission-pick-emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = v.mission.previewEmoji || "🔒";
+      const mTitle = document.createElement("div");
+      mTitle.className = "mission-pick-title";
+      mTitle.textContent = v.mission.title;
+      thumb.appendChild(emoji);
+      thumb.appendChild(mTitle);
+
+      const foot = document.createElement("div");
+      foot.className = "comic-pick-foot";
+      foot.textContent = "미션 해 보기 ▶";
+
+      card.appendChild(head);
+      card.appendChild(thumb);
+      card.appendChild(foot);
+      card.addEventListener("click", () => {
+        sfxClick();
+        renderMission(v, true);
+        showScreen("mission");
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
   // 4. 설명 화면
   function renderExplain(value) {
     const header = $("explain-header");
@@ -582,25 +634,679 @@
     $("btn-explain-next").textContent = hasMission(value) ? "다음: 미션 ▶" : "다음: 약속 ▶";
   }
 
-  // 5. 미션 화면 (데이터가 채워질 때 표시)
-  function renderMission(value) {
+  // 5. 상황 미션 화면 (5대 핵심 가치 공통 디벗 카드 · 주도성 기준)
+  function renderMission(value, previewMode) {
+    state.missionPreviewMode = Boolean(previewMode);
     const header = $("mission-header");
     header.className = `window-header ${value.themeClass}`;
     header.style.backgroundColor = value.accentColor;
     $("mission-window-title").textContent = `${value.num}. ${value.name} · 미션`;
-    renderStepTabs($("mission-step-tabs"), "mission", value);
 
+    const stepTabs = $("mission-step-tabs");
+    if (state.missionPreviewMode) {
+      stepTabs.hidden = true;
+      $("btn-mission-prev").textContent = "◀ 미션 목록으로";
+    } else {
+      stepTabs.hidden = false;
+      renderStepTabs(stepTabs, "mission", value);
+      $("btn-mission-prev").textContent = "◀ 설명";
+    }
+
+    const m = value.mission;
     const box = $("mission-slot-box");
     box.innerHTML = "";
-    const msg = document.createElement("p");
-    msg.className = "explain-kid-text";
-    msg.textContent = (value.mission && value.mission.title) || "(미션 자리)";
-    box.appendChild(msg);
-    if (value.mission && value.mission.isAiGenerated) {
-      const credit = document.createElement("p");
-      credit.className = "ai-credit";
-      credit.textContent = "생성형 AI로 제작";
-      box.appendChild(credit);
+    box.style.setProperty("--soft-tint", value.softBg || "#e6fff9");
+    if (!m) return;
+
+    // 1) '미션' 꼬리표와 제목 (+ 진행 개수)
+    const titleRow = document.createElement("div");
+    titleRow.className = "mission-title-row";
+    const titleLeft = document.createElement("div");
+    titleLeft.className = "mission-title-left";
+    const tagEl = document.createElement("span");
+    tagEl.className = "mission-tag";
+    tagEl.textContent = "미션";
+    const titleEl = document.createElement("h2");
+    titleEl.className = "mission-title";
+    titleEl.textContent = m.title;
+    titleLeft.appendChild(tagEl);
+    titleLeft.appendChild(titleEl);
+
+    const pill = document.createElement("span");
+    pill.className = "mission-status-pill";
+    titleRow.appendChild(titleLeft);
+    titleRow.appendChild(pill);
+    box.appendChild(titleRow);
+
+    // 2) 상황 한 문장 + 지시 한 문장(굵고 크게)
+    const promptCard = document.createElement("div");
+    promptCard.className = "mission-prompt-card";
+    const sitEl = document.createElement("p");
+    sitEl.className = "mission-situation";
+    sitEl.textContent = m.situation;
+    const insEl = document.createElement("p");
+    insEl.className = "mission-instruction";
+    insEl.textContent = m.instruction;
+    promptCard.appendChild(sitEl);
+    promptCard.appendChild(insEl);
+    box.appendChild(promptCard);
+
+    // 3) 결과/안내 칸 (말풍선·카드·디벗 화면 바로 위에 배치)
+    const resultBar = document.createElement("div");
+    resultBar.className = "mission-result-bar";
+    const resultCopy = document.createElement("div");
+    resultCopy.className = "mission-result-copy";
+    const resultBadge = document.createElement("span");
+    resultBadge.className = "mission-result-badge";
+    resultBadge.textContent = "안내";
+    const resultText = document.createElement("span");
+    resultText.textContent =
+      m.type === "order"
+        ? "아래 카드 4개 중 1번 차례를 먼저 눌러 보세요."
+        : m.type === "dismiss_notifications"
+          ? "아래 오른쪽 알림 중 공부와 상관없는 알림의 ✕ 버튼을 눌러 보세요."
+          : m.type === "rewrite_chat"
+            ? "아래 말풍선 4개 중 친구를 돕는 따뜻한 말을 눌러 보세요."
+            : m.type === "find_privacy"
+              ? "아래 사진 속 물건 중 개인정보가 담긴 곳을 눌러 별 스티커로 가려 보세요."
+              : "아래 출처 딱지를 끌어다 알맞은 카드의 빈 칸에 놓아 보세요.";
+    resultCopy.appendChild(resultBadge);
+    resultCopy.appendChild(resultText);
+
+    const goBtn = document.createElement("button");
+    goBtn.type = "button";
+    goBtn.className = "btn btn-primary mission-result-go-btn";
+    goBtn.textContent = state.missionPreviewMode ? "미션 목록으로" : "약속 보러 가기";
+    goBtn.hidden = true;
+    goBtn.addEventListener("click", () => {
+      sfxClick();
+      if (state.missionPreviewMode) {
+        state.missionPreviewMode = false;
+        showScreen("missions");
+      } else {
+        renderPledge(value);
+        showScreen("pledge");
+      }
+    });
+
+    resultBar.appendChild(resultCopy);
+    resultBar.appendChild(goBtn);
+    box.appendChild(resultBar);
+
+    // 4) 진짜 디벗 화면처럼 보이는 카드 하나
+    const dibotFrame = document.createElement("div");
+    dibotFrame.className = "dibot-frame";
+    const dibotScreen = document.createElement("div");
+    dibotScreen.className = "dibot-screen";
+
+    const appBar = document.createElement("div");
+    appBar.className = "dibot-app-bar";
+    const appLeft = document.createElement("div");
+    appLeft.className = "dibot-app-left";
+    const appIcon = document.createElement("span");
+    appIcon.className = "dibot-lock-icon";
+    appIcon.textContent =
+      m.type === "order"
+        ? "🔒"
+        : m.type === "dismiss_notifications"
+          ? "🔔"
+          : m.type === "rewrite_chat"
+            ? "💬"
+            : m.type === "find_privacy"
+              ? "📷"
+              : "🪐";
+    const barTitle = document.createElement("span");
+    barTitle.className = "dibot-app-title";
+    barTitle.textContent = m.appTitle || m.title;
+    appLeft.appendChild(appIcon);
+    appLeft.appendChild(barTitle);
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "dibot-lock-badge";
+    statusBadge.textContent = m.type === "order" ? "잠금 중" : "진행 중";
+    appBar.appendChild(appLeft);
+    appBar.appendChild(statusBadge);
+
+    const body = document.createElement("div");
+    body.className = "dibot-body";
+
+    dibotScreen.appendChild(appBar);
+    dibotScreen.appendChild(body);
+    dibotFrame.appendChild(dibotScreen);
+    box.appendChild(dibotFrame);
+
+    function triggerWrong(el) {
+      playTone(220, 0.14, "sawtooth", 0.05);
+      if (el) {
+        el.classList.remove("is-shake", "is-wrong");
+        void el.offsetWidth;
+        el.classList.add("is-shake", "is-wrong");
+        setTimeout(() => {
+          el.classList.remove("is-wrong");
+        }, 420);
+      }
+      resultBar.className = "mission-result-bar is-hint";
+      resultBadge.textContent = "힌트";
+      resultText.textContent = m.hint;
+    }
+
+    function completeMission(doneLabel) {
+      sfxFanfare();
+      appBar.classList.add("is-unlocked");
+      if (m.type === "order") {
+        appIcon.textContent = "🔓";
+        barTitle.textContent = "디벗 AI 학습 도우미 · 내 생각 잠금 해제 완료!";
+      }
+      statusBadge.textContent = doneLabel || "완료!";
+      statusBadge.classList.add("is-unlocked");
+      pill.textContent = "미션 완료!";
+      pill.classList.add("is-done");
+      resultBar.className = "mission-result-bar is-lesson";
+      resultBadge.textContent = "미션 완료!";
+      resultText.textContent = m.lesson;
+      goBtn.hidden = false;
+    }
+
+    // [01 주도성] 순서 맞히기
+    if (m.type === "order") {
+      let nextOrder = 1;
+      const total = m.items.length;
+      pill.textContent = `0 / ${total}`;
+
+      const slotsRow = document.createElement("div");
+      slotsRow.className = "order-slots-row";
+      const slotEls = [];
+      for (let i = 1; i <= total; i++) {
+        if (i > 1) {
+          const arrow = document.createElement("span");
+          arrow.className = "order-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          slotsRow.appendChild(arrow);
+        }
+        const s = document.createElement("div");
+        s.className = i === 1 ? "order-slot is-current" : "order-slot";
+        const num = document.createElement("span");
+        num.className = "order-slot-num";
+        num.textContent = `${i}번`;
+        const em = document.createElement("span");
+        em.className = "order-slot-emoji";
+        em.hidden = true;
+        const lbl = document.createElement("span");
+        lbl.className = "order-slot-text";
+        lbl.textContent = i === 1 ? "여기에 1번!" : "다음 차례";
+        s.appendChild(num);
+        s.appendChild(em);
+        s.appendChild(lbl);
+        slotsRow.appendChild(s);
+        slotEls.push({ el: s, em, lbl });
+      }
+      body.appendChild(slotsRow);
+
+      const pool = document.createElement("div");
+      pool.className = "order-pool-grid";
+      m.items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "order-card-btn";
+
+        const emChip = document.createElement("span");
+        emChip.className = "order-emoji-chip";
+        emChip.setAttribute("aria-hidden", "true");
+        emChip.textContent = item.emoji;
+
+        const tx = document.createElement("span");
+        tx.className = "order-card-label";
+        tx.textContent = item.text;
+
+        const mark = document.createElement("span");
+        mark.className = "order-picked-mark";
+        mark.hidden = true;
+
+        btn.appendChild(emChip);
+        btn.appendChild(tx);
+        btn.appendChild(mark);
+
+        btn.addEventListener("click", () => {
+          if (item.order === nextOrder) {
+            sfxCheck();
+            btn.disabled = true;
+            btn.classList.add("is-correct");
+            mark.textContent = `✓ ${item.order}번`;
+            mark.hidden = false;
+
+            const slot = slotEls[nextOrder - 1];
+            slot.el.classList.remove("is-current");
+            slot.el.classList.add("is-filled");
+            slot.em.textContent = item.emoji;
+            slot.em.hidden = false;
+            slot.lbl.textContent = item.text;
+
+            nextOrder++;
+            pill.textContent = `${nextOrder - 1} / ${total}`;
+
+            if (nextOrder <= total) {
+              const cur = slotEls[nextOrder - 1];
+              cur.el.classList.add("is-current");
+              cur.lbl.textContent = `여기에 ${nextOrder}번!`;
+              resultBar.className = "mission-result-bar";
+              resultBadge.textContent = "좋아요!";
+              resultText.textContent = `${nextOrder - 1}번을 맞혔어요! 이제 ${nextOrder}번 차례를 눌러 보세요.`;
+            } else {
+              completeMission("잠금 해제!");
+            }
+          } else {
+            triggerWrong(btn);
+          }
+        });
+        pool.appendChild(btn);
+      });
+      body.appendChild(pool);
+      return;
+    }
+
+    // [02 합목적성] 공부와 상관없는 알림 닫기
+    if (m.type === "dismiss_notifications") {
+      const targetCount = m.items.filter((x) => x.shouldClose).length;
+      let closedCount = 0;
+      pill.textContent = `닫음 0 / ${targetCount}`;
+
+      const layout = document.createElement("div");
+      layout.className = "notif-layout";
+
+      const desk = document.createElement("div");
+      desk.className = "notif-study-desk";
+      const deskEmoji = document.createElement("div");
+      deskEmoji.className = "notif-desk-emoji";
+      deskEmoji.setAttribute("aria-hidden", "true");
+      deskEmoji.textContent = "📘";
+      const mathTitle = document.createElement("div");
+      mathTitle.className = "notif-math-title";
+      mathTitle.textContent = "수학 수업 중";
+      const mathProblem = document.createElement("div");
+      mathProblem.className = "notif-math-problem";
+      mathProblem.textContent = "1/4 + 2/4 = ?";
+      desk.appendChild(deskEmoji);
+      desk.appendChild(mathTitle);
+      desk.appendChild(mathProblem);
+      layout.appendChild(desk);
+
+      const stack = document.createElement("div");
+      stack.className = "notif-stack";
+      m.items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "notif-card";
+        const main = document.createElement("div");
+        main.className = "notif-card-main";
+        const em = document.createElement("span");
+        em.className = "notif-emoji";
+        em.setAttribute("aria-hidden", "true");
+        em.textContent = item.emoji;
+        const tx = document.createElement("span");
+        tx.textContent = item.text;
+        main.appendChild(em);
+        main.appendChild(tx);
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "notif-close-btn";
+        closeBtn.setAttribute("aria-label", `${item.text} 알림 닫기`);
+        closeBtn.textContent = "✕";
+        closeBtn.addEventListener("click", () => {
+          if (item.shouldClose) {
+            sfxCheck();
+            card.classList.add("is-closed");
+            closeBtn.disabled = true;
+            closeBtn.textContent = "닫음";
+            closedCount++;
+            pill.textContent = `닫음 ${closedCount} / ${targetCount}`;
+            if (closedCount < targetCount) {
+              resultBar.className = "mission-result-bar";
+              resultBadge.textContent = "좋아요!";
+              resultText.textContent = `공부와 상관없는 알림을 잘 닫았어요! (${targetCount - closedCount}개 남았어요)`;
+            } else {
+              completeMission("집중 준비!");
+            }
+          } else {
+            triggerWrong(card);
+          }
+        });
+        card.appendChild(main);
+        card.appendChild(closeBtn);
+        stack.appendChild(card);
+      });
+      layout.appendChild(stack);
+      body.appendChild(layout);
+      return;
+    }
+
+    // [03 포용성] 속상한 말을 친절한 말로 바꾸기
+    if (m.type === "rewrite_chat") {
+      let solved = false;
+      pill.textContent = "0 / 1";
+
+      const room = document.createElement("div");
+      room.className = "chat-room";
+
+      const log = document.createElement("div");
+      log.className = "chat-log";
+      const friendMsg = document.createElement("div");
+      friendMsg.className = "chat-msg is-friend";
+      friendMsg.textContent = `친구: ${m.friendMessage}`;
+      log.appendChild(friendMsg);
+      room.appendChild(log);
+
+      const draftBar = document.createElement("div");
+      draftBar.className = "chat-draft-bar";
+      const dLabel = document.createElement("span");
+      dLabel.className = "chat-draft-label";
+      dLabel.textContent = "내 입력창";
+      const dText = document.createElement("span");
+      dText.className = "chat-draft-text";
+      dText.textContent = m.initialDraft;
+      draftBar.appendChild(dLabel);
+      draftBar.appendChild(dText);
+      room.appendChild(draftBar);
+
+      const grid = document.createElement("div");
+      grid.className = "chat-choices-grid";
+      m.items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-choice-btn";
+        const emChip = document.createElement("span");
+        emChip.className = "order-emoji-chip";
+        emChip.setAttribute("aria-hidden", "true");
+        emChip.textContent = item.emoji;
+        const tx = document.createElement("span");
+        tx.className = "order-card-label";
+        tx.textContent = item.text;
+        btn.appendChild(emChip);
+        btn.appendChild(tx);
+
+        btn.addEventListener("click", () => {
+          if (solved) return;
+          if (item.correct) {
+            solved = true;
+            btn.classList.add("is-right");
+            draftBar.classList.add("is-fixed");
+            dLabel.textContent = "고친 말";
+            dText.textContent = item.text;
+            const myMsg = document.createElement("div");
+            myMsg.className = "chat-msg is-me";
+            myMsg.textContent = `나: ${item.text.replace(/^"|"$/g, "")}`;
+            log.appendChild(myMsg);
+            grid.querySelectorAll("button").forEach((b) => (b.disabled = true));
+            pill.textContent = "1 / 1";
+            completeMission("전송 완료!");
+          } else {
+            triggerWrong(btn);
+          }
+        });
+        grid.appendChild(btn);
+      });
+      room.appendChild(grid);
+      body.appendChild(room);
+      return;
+    }
+
+    // [04 안전성] 사진 속 개인정보 찾아 가리기
+    if (m.type === "find_privacy") {
+      const targetCount = m.items.filter((x) => x.isPrivate).length;
+      let covered = 0;
+      pill.textContent = `가림 0 / ${targetCount}`;
+
+      const scene = document.createElement("div");
+      scene.className = "privacy-scene";
+      const board = document.createElement("div");
+      board.className = "scene-board";
+      const win = document.createElement("div");
+      win.className = "scene-window";
+      scene.appendChild(board);
+      scene.appendChild(win);
+
+      m.items.forEach((item) => {
+        const hs = document.createElement("button");
+        hs.type = "button";
+        hs.className = `photo-hotspot ${item.pos}`;
+        const em = document.createElement("span");
+        em.className = "hs-emoji";
+        em.setAttribute("aria-hidden", "true");
+        em.textContent = item.emoji;
+        const t = document.createElement("span");
+        t.className = "hs-title";
+        t.textContent = item.label;
+        const sub = document.createElement("span");
+        sub.className = "hs-sub";
+        sub.textContent = item.text;
+        hs.appendChild(em);
+        hs.appendChild(t);
+        hs.appendChild(sub);
+
+        hs.addEventListener("click", () => {
+          if (item.isPrivate) {
+            sfxCheck();
+            hs.classList.add("is-covered");
+            hs.disabled = true;
+            em.textContent = "⭐";
+            sub.textContent = "가림!";
+            covered++;
+            pill.textContent = `가림 ${covered} / ${targetCount}`;
+            if (covered < targetCount) {
+              resultBar.className = "mission-result-bar";
+              resultBadge.textContent = "좋아요!";
+              resultText.textContent = `별 스티커로 잘 가렸어요! (${targetCount - covered}곳 더 찾아보세요)`;
+            } else {
+              completeMission("안전 확인!");
+            }
+          } else {
+            triggerWrong(hs);
+          }
+        });
+        scene.appendChild(hs);
+      });
+      body.appendChild(scene);
+      return;
+    }
+
+    // [05 투명성] 가져온 자료에 출처 붙이기 (터치 드래그 + 눌러서 옮기기)
+    if (m.type === "drag_citation") {
+      const targetCount = m.slots.length;
+      let matched = 0;
+      let selectedItem = null;
+      let selectedBtn = null;
+      pill.textContent = `붙임 0 / ${targetCount}`;
+
+      const slidesRow = document.createElement("div");
+      slidesRow.className = "cite-slides-row";
+      const dropEntries = [];
+
+      function updateReadyZones() {
+        dropEntries.forEach(({ dz }) => {
+          dz.classList.toggle("is-ready", Boolean(selectedItem) && dz.dataset.filled !== "1");
+        });
+      }
+
+      function clearSelection() {
+        if (selectedBtn) selectedBtn.classList.remove("is-selected");
+        selectedItem = null;
+        selectedBtn = null;
+        updateReadyZones();
+      }
+
+      function tryPlace(item, btnEl, slot, dz) {
+        if (!item || dz.dataset.filled === "1") return;
+        if (item.target === slot.id) {
+          sfxCheck();
+          dz.dataset.filled = "1";
+          dz.classList.remove("is-over", "is-ready");
+          dz.classList.add("is-filled");
+          dz.textContent = `✓ ${item.emoji} ${item.text}`;
+          if (btnEl) {
+            btnEl.classList.remove("is-selected");
+            btnEl.disabled = true;
+          }
+          clearSelection();
+          matched++;
+          pill.textContent = `붙임 ${matched} / ${targetCount}`;
+          if (matched < targetCount) {
+            resultBar.className = "mission-result-bar";
+            resultBadge.textContent = "좋아요!";
+            resultText.textContent = `알맞은 출처를 잘 붙였어요! (${targetCount - matched}곳 남았어요)`;
+          } else {
+            completeMission("출처 완료!");
+          }
+        } else {
+          dz.classList.remove("is-over");
+          triggerWrong(btnEl || dz);
+          if (dz && btnEl) {
+            dz.classList.remove("is-shake", "is-wrong");
+            void dz.offsetWidth;
+            dz.classList.add("is-wrong");
+            setTimeout(() => dz.classList.remove("is-wrong"), 420);
+          }
+        }
+      }
+
+      m.slots.forEach((slot) => {
+        const card = document.createElement("div");
+        card.className = "cite-slide-card";
+        const vis = document.createElement("div");
+        vis.className = "cite-slide-visual";
+        vis.setAttribute("aria-hidden", "true");
+        vis.textContent = slot.emoji;
+        const st = document.createElement("div");
+        st.className = "cite-slide-title";
+        st.textContent = slot.title;
+        const sd = document.createElement("div");
+        sd.className = "cite-slide-desc";
+        sd.textContent = slot.desc;
+
+        const dz = document.createElement("button");
+        dz.type = "button";
+        dz.className = "cite-drop-zone";
+        dz.textContent = "여기에 출처 붙이기";
+        dz.dataset.filled = "0";
+        dz.addEventListener("click", () => {
+          if (selectedItem) {
+            tryPlace(selectedItem, selectedBtn, slot, dz);
+          }
+        });
+
+        dropEntries.push({ slot, dz });
+        card.appendChild(vis);
+        card.appendChild(st);
+        card.appendChild(sd);
+        card.appendChild(dz);
+        slidesRow.appendChild(card);
+      });
+      body.appendChild(slidesRow);
+
+      const tray = document.createElement("div");
+      tray.className = "cite-tray-row";
+      m.items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cite-sticker-chip";
+        const em = document.createElement("span");
+        em.className = "notif-emoji";
+        em.setAttribute("aria-hidden", "true");
+        em.textContent = item.emoji;
+        const tx = document.createElement("span");
+        tx.textContent = item.text;
+        btn.appendChild(em);
+        btn.appendChild(tx);
+
+        // Pointer Events로 디벗 손가락 끌기 + 마우스 끌기 + 가볍게 눌러 선택 모두 지원
+        let ghost = null;
+        let startX = 0;
+        let startY = 0;
+        let dragged = false;
+        let activePointerId = null;
+
+        function findHoverDrop(clientX, clientY) {
+          let hit = null;
+          dropEntries.forEach((entry) => {
+            if (entry.dz.dataset.filled === "1") return;
+            const r = entry.dz.getBoundingClientRect();
+            const inside =
+              clientX >= r.left - 8 &&
+              clientX <= r.right + 8 &&
+              clientY >= r.top - 8 &&
+              clientY <= r.bottom + 8;
+            entry.dz.classList.toggle("is-over", inside);
+            if (inside) hit = entry;
+          });
+          return hit;
+        }
+
+        function cleanupDrag() {
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          ghost = null;
+          dropEntries.forEach((e) => e.dz.classList.remove("is-over"));
+          activePointerId = null;
+        }
+
+        btn.addEventListener("pointerdown", (e) => {
+          if (btn.disabled) return;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragged = false;
+          if (btn.setPointerCapture) {
+            try {
+              btn.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+        });
+
+        btn.addEventListener("pointermove", (e) => {
+          if (activePointerId !== e.pointerId || btn.disabled) return;
+          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          if (!dragged && dist > 8) {
+            dragged = true;
+            ghost = document.createElement("div");
+            ghost.className = "cite-drag-ghost";
+            ghost.textContent = `${item.emoji} ${item.text}`;
+            document.body.appendChild(ghost);
+          }
+          if (dragged && ghost) {
+            ghost.style.left = `${e.clientX}px`;
+            ghost.style.top = `${e.clientY}px`;
+            findHoverDrop(e.clientX, e.clientY);
+          }
+        });
+
+        btn.addEventListener("pointerup", (e) => {
+          if (activePointerId !== e.pointerId) return;
+          if (dragged) {
+            const hit = findHoverDrop(e.clientX, e.clientY);
+            cleanupDrag();
+            if (hit) {
+              tryPlace(item, btn, hit.slot, hit.dz);
+            }
+            return;
+          }
+          cleanupDrag();
+          sfxClick();
+          if (selectedBtn === btn) {
+            clearSelection();
+          } else {
+            if (selectedBtn) selectedBtn.classList.remove("is-selected");
+            btn.classList.add("is-selected");
+            selectedItem = item;
+            selectedBtn = btn;
+            updateReadyZones();
+            resultBar.className = "mission-result-bar";
+            resultBadge.textContent = "선택됨";
+            resultText.textContent = "이제 위 발표 카드의 노란 출처 칸을 눌러 붙여 보세요!";
+          }
+        });
+
+        btn.addEventListener("pointercancel", cleanupDrag);
+        tray.appendChild(btn);
+      });
+      body.appendChild(tray);
     }
   }
 
@@ -1562,9 +2268,20 @@
       showScreen("comics");
     });
 
+    $("btn-open-missions").addEventListener("click", () => {
+      sfxClick();
+      showScreen("missions");
+    });
+
     $("btn-comics-back").addEventListener("click", () => {
       sfxClick();
       state.comicPreviewMode = false;
+      showScreen("start");
+    });
+
+    $("btn-missions-back").addEventListener("click", () => {
+      sfxClick();
+      state.missionPreviewMode = false;
       showScreen("start");
     });
 
@@ -1636,7 +2353,7 @@
       sfxClick();
       const v = APP_DATA.values[state.currentValueIndex];
       if (hasMission(v)) {
-        renderMission(v);
+        renderMission(v, false);
         showScreen("mission");
       } else {
         renderPledge(v);
@@ -1646,23 +2363,21 @@
 
     $("btn-mission-prev").addEventListener("click", () => {
       sfxClick();
+      if (state.missionPreviewMode) {
+        state.missionPreviewMode = false;
+        showScreen("missions");
+        return;
+      }
       const v = APP_DATA.values[state.currentValueIndex];
       renderExplain(v);
       showScreen("explain");
-    });
-
-    $("btn-mission-next").addEventListener("click", () => {
-      sfxClick();
-      const v = APP_DATA.values[state.currentValueIndex];
-      renderPledge(v);
-      showScreen("pledge");
     });
 
     $("btn-pledge-prev").addEventListener("click", () => {
       sfxClick();
       const v = APP_DATA.values[state.currentValueIndex];
       if (hasMission(v)) {
-        renderMission(v);
+        renderMission(v, false);
         showScreen("mission");
       } else {
         renderExplain(v);
